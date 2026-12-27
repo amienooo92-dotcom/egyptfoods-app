@@ -417,54 +417,90 @@ function setSyncBadge(txt, color){
   if(el){el.textContent=txt;el.style.color=color||'#cbd5e1';}
 }
 
-function save(section){
+const ADMIN_KEY = "EGYPTFOODS_ADMIN_2026";
+
+function cleanExecUrl(url) {
+  return String(url || "").trim().split("?")[0].replace(/\/+$/, "").replace(/\.json$/i, "");
+}
+
+function save(section) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  if(!syncUrl||!section)return;
-  let payload;
-  if(section==='reps_hamada')payload=db.reps.hamada;
-  else if(section==='reps_houda')payload=db.reps.houda;
-  else payload=db[section];
-  fetch(`${syncUrl}/${section}.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
-    .then(r=>{if(r.ok)setSyncBadge('🟢 متزامن','#6ee7b7');else setSyncBadge('🔴 خطأ مزامنة','#fda4af');})
-    .catch(()=>setSyncBadge('🔴 غير متصل','#fda4af'));
+  if (!syncUrl || !section) return;
+  if (typeof currentUser !== "undefined" && currentUser !== "admin") return;
+  pushAllToCloud();
 }
 
-async function pushAllToCloud(){
-  if(!syncUrl)return;
-  const body={auth:db.auth,target:db.target,prices:db.prices,warehouse:db.warehouse,permits:db.permits,wholesale:db.wholesale,wclients:db.wclients,rclients:db.rclients,reps_hamada:db.reps.hamada,reps_houda:db.reps.houda};
-  try{
-    const r=await fetch(`${syncUrl}/.json`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(r.ok)setSyncBadge('🟢 متزامن','#6ee7b7');
-  }catch{setSyncBadge('🔴 غير متصل','#fda4af');}
+async function pushAllToCloud() {
+  const baseUrl = cleanExecUrl(syncUrl);
+  if (!baseUrl) return;
+  const body = {
+    auth: db.auth,
+    target: db.target,
+    prices: db.prices,
+    warehouse: db.warehouse,
+    permits: db.permits,
+    wholesale: db.wholesale,
+    wclients: db.wclients,
+    rclients: db.rclients,
+    reps: db.reps
+  };
+  try {
+    const r = await fetch(`${baseUrl}?key=${encodeURIComponent(ADMIN_KEY)}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ key: ADMIN_KEY, data: body })
+    });
+    const res = await r.json();
+    if (res && res.ok) {
+      setSyncBadge("🟢 متصل", "#6ee7b7");
+    } else {
+      setSyncBadge("🔴 غير متصل", "#fda4af");
+    }
+  } catch {
+    setSyncBadge("🔴 غير متصل", "#fda4af");
+  }
 }
 
-async function pullCloud(forceRender){
-  if(!syncUrl){setSyncBadge('⚪ محلي','#cbd5e1');return;}
-  try{
-    const r=await fetch(`${syncUrl}/.json?t=${Date.now()}`);
-    if(!r.ok){setSyncBadge('🔴 خطأ مزامنة','#fda4af');return;}
-    const d=await r.json();
-    if(d===null){await pushAllToCloud();return;}
-    if(d.auth)db.auth=d.auth;
-    if(d.target!==undefined)db.target=d.target;
-    if(d.prices)db.prices=d.prices;
-    if(d.warehouse)db.warehouse=d.warehouse;
-    if(d.permits)db.permits=d.permits;
-    if(d.wholesale)db.wholesale=d.wholesale;
-    if(d.wclients)db.wclients=d.wclients;
-    if(d.rclients)db.rclients=d.rclients;
-    const hIdx=db.reps.hamada.activeIdx||0, oIdx=db.reps.houda.activeIdx||0;
-    if(d.reps_hamada)db.reps.hamada=d.reps_hamada;
-    if(d.reps_houda)db.reps.houda=d.reps_houda;
+async function pullCloud(forceRender) {
+  const baseUrl = cleanExecUrl(syncUrl);
+  if (!baseUrl) {
+    setSyncBadge("⚪ محلي", "#cbd5e1");
+    return;
+  }
+  try {
+    const r = await fetch(`${baseUrl}?t=${Date.now()}`);
+    if (!r.ok) {
+      setSyncBadge("🔴 خطأ مزامنة", "#fda4af");
+      return;
+    }
+    const d = await r.json();
+    if (!d || Object.keys(d).length === 0) return;
+    if (d.auth) db.auth = d.auth;
+    if (d.target !== undefined) db.target = d.target;
+    if (d.prices) db.prices = d.prices;
+    if (d.warehouse) db.warehouse = d.warehouse;
+    if (d.permits) db.permits = d.permits;
+    if (d.wholesale) db.wholesale = d.wholesale;
+    if (d.wclients) db.wclients = d.wclients;
+    if (d.rclients) db.rclients = d.rclients;
+    const oldH = db.reps.hamada.activeIdx || 0;
+    const oldW = db.reps.houda.activeIdx || 0;
+    if (d.reps && d.reps.hamada) db.reps.hamada = d.reps.hamada;
+    if (d.reps && d.reps.houda) db.reps.houda = d.reps.houda;
     normalizeDb(db);
-    db.reps.hamada.activeIdx=Math.min(hIdx,db.reps.hamada.trips.length-1);
-    db.reps.houda.activeIdx=Math.min(oIdx,db.reps.houda.trips.length-1);
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
-    setSyncBadge('🟢 متزامن','#6ee7b7');
-    const activeTag=document.activeElement?document.activeElement.tagName:'';
-    if(currentUser&&(forceRender||(activeTag!=='INPUT'&&activeTag!=='SELECT')))goPage(currentPage);
-  }catch{setSyncBadge('🔴 غير متصل','#fda4af');}
+    db.reps.hamada.activeIdx = Math.min(oldH, db.reps.hamada.trips.length - 1);
+    db.reps.houda.activeIdx = Math.min(oldW, db.reps.houda.trips.length - 1);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    setSyncBadge("🟢 متصل", "#6ee7b7");
+    const activeTag = document.activeElement ? document.activeElement.tagName : "";
+    if (currentUser && (forceRender || (activeTag !== "INPUT" && activeTag !== "SELECT"))) {
+      goPage(currentPage);
+    }
+  } catch {
+    setSyncBadge("🔴 غير متصل", "#fda4af");
+  }
 }
+
 
 function openSyncModal(){if(currentUser!=='admin')return;document.getElementById('sync-url-inp').value=syncUrl;document.getElementById('sync-modal').classList.add('open');}
 async function saveSyncUrl(pushNow){
