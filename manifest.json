@@ -1,21 +1,24 @@
 {
+  "id": "/egyptfoods-app/",
   "name": "إيجيبت فودز | برنامج الوكيل",
   "short_name": "إيجيبت فودز",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/egyptfoods-app/",
+  "scope": "/egyptfoods-app/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAQMAAABoEvU9AAAAA1BMVEUPFyo3jD7IAAAAGUlEQVRYhe3BAQEAAACCIP+vbkhAAQAAwKMBwAABb7m1iAAAAABJRU5ErkJggg==",
+      "src": "icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
-      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQMAAADOtka5AAAAA1BMVEUPFyo3jD7IAAAANUlEQVR42u3BAQEAAACCIP+vbkhAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8GCAABf42S7QAAAABJRU5ErkJggg==",
+      "src": "icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
