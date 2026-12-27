@@ -1,23 +1,21 @@
 {
   "name": "إيجيبت فودز | برنامج الوكيل",
   "short_name": "إيجيبت فودز",
-  "start_url": "/egyptfoods-app/index.html",
-  "scope": "/egyptfoods-app/",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' font-family='Arial,sans-serif' font-size='220' font-weight='bold' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'%3EEF%3C/text%3E%3C/svg%3E",
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADAAQMAAABoEvU9AAAAA1BMVEUPFyo3jD7IAAAAGUlEQVRYhe3BAQEAAACCIP+vbkhAAQAAwKMBwAABb7m1iAAAAABJRU5ErkJggg==",
       "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='512' height='512' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' font-family='Arial,sans-serif' font-size='220' font-weight='bold' fill='%23ffffff' text-anchor='middle' dominant-baseline='middle'%3EEF%3C/text%3E%3C/svg%3E",
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIAAQMAAADOtka5AAAAA1BMVEUPFyo3jD7IAAAANUlEQVR42u3BAQEAAACCIP+vbkhAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8GCAABf42S7QAAAABJRU5ErkJggg==",
       "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
